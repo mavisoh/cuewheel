@@ -12,6 +12,17 @@ Cuewheel is an AI action wheel for Windows: hold Right Ctrl to summon a radial m
 
 <p align="center"><a href="README.md">简体中文</a></p>
 
+## ✨ Highlights
+
+| | Highlight | What it means |
+| --- | --- | --- |
+| ◉ | **Global wheel, one gesture** | Hold **Right Ctrl** in any window to summon the wheel, slide to a sector, release to launch — no window hunting, no icon clicking; trigger keys are rebindable |
+| 🤖 | **One entry for every agent** | Auto-discovers installed AI CLIs — **Claude Code / Codex / Pi** and more — launch a new session or focus the running window from a single wheel |
+| ↩️ | **Session resume** | Jump straight back into past sessions: a Claude session picker, `codex resume --all`, and `pi --resume` |
+| ✎ | **Prompt library + plaza** | **Ctrl + Alt + Space** opens the palette; search your local library and the plaza (prompts.chat and other public collections) together, press Enter to insert into any input box, with optional clipboard restore afterwards |
+| ◎ | **Discover rankings** | Bundled catalog of **152** MCP / Skill / AI-tool entries (64 MCP · 61 Skill · 27 tools), browsable by category and momentum (stars / 7-day growth), linking straight to each repo |
+| 📦 | **Single-file exe, no install** | ~1.5 MB single file, double-click and go; no installer, no extra runtime (.NET Framework 4.x ships with Windows) |
+
 ## Demo
 
 > Web demo recreations of the real UI (source: [`docs/demo/index.html`](docs/demo/index.html)), not screen recordings; demo data is fictional and the actual UI may differ slightly.
@@ -59,7 +70,7 @@ Grab `Cuewheel.exe` from this repo's **Releases** page and run it — no install
 Requires Windows with .NET Framework 4.x (the in-box `csc.exe`; no Visual Studio needed):
 
 ```powershell
-git clone https://github.com/<account>/cuewheel.git
+git clone https://github.com/mavisoh/cuewheel.git
 cd cuewheel
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 # Output: dist\CopilotRadial.exe (single file; rename to Cuewheel.exe if you like)

@@ -12,6 +12,17 @@ Cuewheel 是 Windows 上的 AI 操作轮盘：长按右 Ctrl 呼出轮盘，一�
 
 <p align="center"><a href="README.en.md">English</a></p>
 
+## ✨ Highlights
+
+| | 卖点 | 说明 |
+| --- | --- | --- |
+| ◉ | **全局轮盘，一键呼出** | 任意窗口长按**右 Ctrl** 呼出轮盘，滑动指向扇区、松开即启动——不用切窗口、不用找图标，触发键可改绑 |
+| 🤖 | **多智能体统一入口** | 自动发现本机 **Claude Code / Codex / Pi** 等 AI CLI，一个轮盘启动新会话或聚焦已运行窗口 |
+| ↩️ | **会话恢复** | 轮盘直达历史会话：Claude 会话选择器、`codex resume --all`、`pi --resume`，接着上次聊 |
+| ✎ | **提示词库 + 广场** | **Ctrl + Alt + Space** 呼出面板，本地库与广场（prompts.chat 等公开库）一起搜，Enter 一键插入任意输入框，插入后可自动恢复原剪贴板 |
+| ◎ | **发现页榜单** | 内置 **152 条** MCP / Skill / AI 工具目录（MCP 64 · Skill 61 · 工具 27），按分类与热度（Star / 近 7 日增长）浏览，直达仓库 |
+| 📦 | **单文件 exe，免安装** | 约 1.5 MB 单文件，双击即用；免安装、免运行时依赖（.NET Framework 4.x 系统自带） |
+
 ## 演示
 
 > 以下为照真实界面样式复刻的 Web 演示（demo recreation，源码在 [`docs/demo/index.html`](docs/demo/index.html)），非真实录屏；演示数据为虚构，界面以实际版本为准。
