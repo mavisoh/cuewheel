@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#101830"/><stop offset="1" stop-color="#241a52"/></linearGradient></defs>
+<rect width="960" height="640" fill="url(#bg)"/>
+<g opacity="0.35" fill="#ffffff"><rect x="60" y="70" width="330" height="16" rx="8"/><rect x="60" y="104" width="260" height="16" rx="8"/><rect x="60" y="138" width="300" height="16" rx="8"/><rect x="60" y="470" width="300" height="16" rx="8"/><rect x="60" y="504" width="220" height="16" rx="8"/></g>
+<path d="M568.2,85.1 A235,235 0 0 1 720.3,148.1 L627.3,247.8 A98.7,98.7 0 0 0 563.4,221.4 Z" fill="#6d5cff" fill-opacity="0.95" stroke="#0b1020" stroke-width="3"/>
+<circle cx="624" cy="152" r="13" fill="#ffffff" fill-opacity="0.92"/>
+<text x="624" y="157" font-size="13" font-weight="700" fill="#1b2340" text-anchor="middle">C</text>
+<text x="624" y="182" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Claude Code</text>
+<text x="624" y="200" font-size="11" fill="#dbe4ff" text-anchor="middle">智能体</text>
+<path d="M731.9,159.7 A235,235 0 0 1 794.9,311.8 L658.6,316.6 A98.7,98.7 0 0 0 632.2,252.7 Z" fill="#00b8a9" fill-opacity="0.55" stroke="#0b1020" stroke-width="3"/>
+<circle cx="714" cy="242" r="13" fill="#ffffff" fill-opacity="0.92"/>
+<text x="714" y="247" font-size="13" font-weight="700" fill="#1b2340" text-anchor="middle">C</text>
+<text x="714" y="272" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Codex</text>
+<text x="714" y="290" font-size="11" fill="#dbe4ff" text-anchor="middle">智能体</text>
+<path d="M794.9,328.2 A235,235 0 0 1 731.9,480.3 L632.2,387.3 A98.7,98.7 0 0 0 658.6,323.4 Z" fill="#ff7a59" fill-opacity="0.55" stroke="#0b1020" stroke-width="3"/>
+<circle cx="714" cy="370" r="13" fill="#ffffff" fill-opacity="0.92"/>
+<text x="714" y="375" font-size="13" font-weight="700" fill="#1b2340" text-anchor="middle">P</text>
+<text x="714" y="400" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Pi</text>
+<text x="714" y="418" font-size="11" fill="#dbe4ff" text-anchor="middle">智能体</text>
+<path d="M720.3,491.9 A235,235 0 0 1 568.2,554.9 L563.4,418.6 A98.7,98.7 0 0 0 627.3,392.2 Z" fill="#3e9bff" fill-opacity="0.55" stroke="#0b1020" stroke-width="3"/>
+<circle cx="624" cy="460" r="13" fill="#ffffff" fill-opacity="0.92"/>
+<text x="624" y="465" font-size="13" font-weight="700" fill="#1b2340" text-anchor="middle">提</text>
+<text x="624" y="490" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">提示词</text>
+<text x="624" y="508" font-size="11" fill="#dbe4ff" text-anchor="middle">Ctrl+Alt+Space</text>
+<path d="M551.8,554.9 A235,235 0 0 1 399.7,491.9 L492.7,392.2 A98.7,98.7 0 0 0 556.6,418.6 Z" fill="#f5b841" fill-opacity="0.55" stroke="#0b1020" stroke-width="3"/>
+<circle cx="496" cy="460" r="13" fill="#ffffff" fill-opacity="0.92"/>
+<text x="496" y="465" font-size="13" font-weight="700" fill="#1b2340" text-anchor="middle">广</text>
+<text x="496" y="490" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">广场</text>
+<text x="496" y="508" font-size="11" fill="#dbe4ff" text-anchor="middle">公开提示词库</text>
+<path d="M388.1,480.3 A235,235 0 0 1 325.1,328.2 L461.4,323.4 A98.7,98.7 0 0 0 487.8,387.3 Z" fill="#e35da0" fill-opacity="0.55" stroke="#0b1020" stroke-width="3"/>
+<circle cx="406" cy="370" r="13" fill="#ffffff" fill-opacity="0.92"/>
+<text x="406" y="375" font-size="13" font-weight="700" fill="#1b2340" text-anchor="middle">发</text>
+<text x="406" y="400" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">发现</text>
+<text x="406" y="418" font-size="11" fill="#dbe4ff" text-anchor="middle">MCP / Skill</text>
+<path d="M325.1,311.8 A235,235 0 0 1 388.1,159.7 L487.8,252.7 A98.7,98.7 0 0 0 461.4,316.6 Z" fill="#43c465" fill-opacity="0.55" stroke="#0b1020" stroke-width="3"/>
+<circle cx="406" cy="242" r="13" fill="#ffffff" fill-opacity="0.92"/>
+<text x="406" y="247" font-size="13" font-weight="700" fill="#1b2340" text-anchor="middle">设</text>
+<text x="406" y="272" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">设置</text>
+<text x="406" y="290" font-size="11" fill="#dbe4ff" text-anchor="middle">快捷键</text>
+<path d="M399.7,148.1 A235,235 0 0 1 551.8,85.1 L556.6,221.4 A98.7,98.7 0 0 0 492.7,247.8 Z" fill="#8a6cff" fill-opacity="0.55" stroke="#0b1020" stroke-width="3"/>
+<circle cx="496" cy="152" r="13" fill="#ffffff" fill-opacity="0.92"/>
+<text x="496" y="157" font-size="13" font-weight="700" fill="#1b2340" text-anchor="middle">更</text>
+<text x="496" y="182" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">更多</text>
+<text x="496" y="200" font-size="11" fill="#dbe4ff" text-anchor="middle">…</text>
+<circle cx="560" cy="320" r="94.0" fill="#121a33" stroke="#3b4a7a" stroke-width="2"/>
+<text x="560" y="316" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">Cuewheel</text>
+<text x="560" y="342" font-size="12" fill="#9fb0d8" text-anchor="middle">松开即启动</text>
+<rect x="330" y="566" width="300" height="38" rx="19" fill="#000000" fill-opacity="0.45"/>
+<text x="480" y="591" font-size="15" fill="#ffffff" text-anchor="middle">长按右 Ctrl 呼出 · 指向扇区松开</text>
+</svg>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Cuewheel — Web 演示复刻 (demo recreation)</title>
+<!--
+  Cuewheel Web demo recreation for README screenshots / GIFs.
+  NOT a real screen recording. Colours, sizes and copy are ported from the
+  WPF source (default theme "liquid-light" 珍珠·亮色, RingMetrics,
+  RadialMenuWindow, PromptPaletteWindow, DiscoveryWindow, AppSkin).
+  Demo data is fictional. Usage:
+    index.html                  auto-looping wheel -> prompt -> discover
+    index.html?scene=wheel      wheel scene only (still loops)
+    index.html?scene=prompt&t=3.4&still=1   freeze prompt scene at t=3.4s
+    index.html?scene=discover&still=1       freeze discover scene
+-->
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0b1020;
+    font-family:"Segoe UI Variable Text","Segoe UI","Noto Sans SC","Microsoft YaHei UI",sans-serif; }
+  #stage { position:absolute; left:50%; top:50%; width:1200px; height:675px;
+    transform-origin:center center; overflow:hidden; background:#1b2a52; }
+
+  /* ---------- mock Windows 11 desktop ---------- */
+  #wallpaper { position:absolute; inset:0;
+    background:
+      radial-gradient(900px 560px at 78% 8%, rgba(125,211,252,.55), rgba(125,211,252,0) 60%),
+      radial-gradient(820px 620px at 12% 88%, rgba(167,139,250,.50), rgba(167,139,250,0) 62%),
+      radial-gradient(640px 480px at 55% 55%, rgba(59,130,246,.45), rgba(59,130,246,0) 65%),
+      linear-gradient(135deg,#0f2a63 0%,#1d4e9e 38%,#2b6cb8 62%,#173a7d 100%); }
+  #wallpaper::after { content:""; position:absolute; inset:0;
+    background:radial-gradient(1200px 700px at 50% 42%, rgba(255,255,255,.10), rgba(0,0,0,.18) 78%); }
+  .desk-icons { position:absolute; left:14px; top:14px; display:flex; flex-direction:column; gap:18px; z-index:2; }
+  .desk-icon { width:72px; text-align:center; color:#fff; font-size:11px; line-height:1.25;
+    text-shadow:0 1px 3px rgba(0,0,0,.65); }
+  .desk-icon .glyph { width:40px; height:40px; margin:0 auto 4px; display:flex; align-items:center; justify-content:center; }
+  #taskbar { position:absolute; left:0; right:0; bottom:0; height:48px; z-index:40;
+    background:rgba(243,243,243,.86); backdrop-filter:blur(18px) saturate(1.4);
+    border-top:1px solid rgba(0,0,0,.08); display:flex; align-items:center; }
+  #taskbar .center { position:absolute; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:6px; }
+  .tb-btn { width:40px; height:40px; border-radius:6px; display:flex; align-items:center; justify-content:center; position:relative; }
+  .tb-btn.active::after { content:""; position:absolute; bottom:2px; left:50%; transform:translateX(-50%);
+    width:16px; height:3px; border-radius:2px; background:#0b57d0; }
+  .tb-search { width:150px; height:32px; border-radius:16px; background:rgba(255,255,255,.75);
+    border:1px solid rgba(0,0,0,.10); color:#5c6068; font-size:12px; display:flex; align-items:center;
+    gap:7px; padding:0 12px; }
+  #tray { position:absolute; right:12px; display:flex; align-items:center; gap:12px; color:#1a1c1e; }
+  #tray .clock { font-size:11.5px; line-height:1.3; text-align:right; }
+
+  /* ---------- shared window chrome ---------- */
+  .win { position:absolute; border-radius:10px; overflow:hidden;
+    box-shadow:0 18px 50px rgba(4,10,30,.45), 0 2px 8px rgba(4,10,30,.30);
+    border:1px solid rgba(0,0,0,.14); }
+  .win-title { height:40px; display:flex; align-items:center; padding:0 6px 0 14px; gap:9px; font-size:12.5px; }
+  .win-controls { margin-left:auto; display:flex; }
+  .win-controls span { width:44px; height:32px; display:flex; align-items:center; justify-content:center;
+    font-size:11px; border-radius:5px; }
+
+  /* ---------- agent wheel (RadialMenuWindow, liquid-light) ---------- */
+  #wheel { position:absolute; left:600px; top:300px; width:504px; height:504px; margin:-252px 0 0 -252px; z-index:20; }
+  #wheel .disc { position:absolute; left:50%; top:50%; width:432px; height:432px; margin:-216px 0 0 -216px;
+    border-radius:50%;
+    background:linear-gradient(180deg, rgba(244,247,253,.93), rgba(233,237,247,.93));
+    box-shadow:0 22px 55px rgba(10,18,40,.35), 0 4px 14px rgba(10,18,40,.22),
+      inset 0 1px 0 rgba(255,255,255,.85), inset 0 -18px 34px rgba(28,32,44,.06);
+    border:1.15px solid rgba(255,255,255,.62); }
+  #wheel .disc::before { content:""; position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(340px 300px at 42% 2%, rgba(255,255,255,.42), rgba(255,255,255,0) 48%); }
+  #wheel .hub { position:absolute; left:50%; top:50%; width:164px; height:164px; margin:-82px 0 0 -82px;
+    border-radius:50%;
+    background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(251,252,254,.98));
+    box-shadow:0 10px 28px rgba(10,18,40,.20), inset 0 1px 0 #fff;
+    border:1.2px solid rgba(255,255,255,.92); }
+  #wheel .hub::before { content:""; position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(150px 130px at 40% 6%, rgba(255,255,255,.56), rgba(255,255,255,0) 56%); }
+  #hub-accent { position:absolute; inset:-1px; border-radius:50%; border:1.25px solid rgba(11,87,208,.73); opacity:.14; }
+  .hub-state { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .hub-dot { width:6px; height:6px; border-radius:50%; background:rgba(11,87,208,.78); margin-bottom:10px; }
+  .hub-main { font-size:18.5px; font-weight:600; color:#1a1c1e; letter-spacing:.01em; }
+  .hub-sub { font-size:10.5px; color:#5c6068; margin-top:6px; }
+  .hub-icon { width:35px; height:35px; border-radius:8px; }
+  .hub-name { font-size:16.5px; font-weight:600; color:#1a1c1e; margin-top:7px; }
+  .hub-open { font-size:10.5px; font-weight:600; color:#0b57d0; margin-top:4px; }
+  .ring-item { position:absolute; width:77px; height:77px; margin:-38.5px 0 0 -38.5px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring-item img, .ring-item .mono { width:39px; height:39px; border-radius:9px; opacity:.94; }
+  .ring-item .mono { display:flex; align-items:center; justify-content:center; color:#fff;
+    font-size:16.5px; font-weight:600; border:1px solid rgba(255,255,255,.20); }
+  .ring-item .label { font-size:11.5px; font-weight:500; color:#1a1c1e; opacity:.72; margin-top:3px;
+    white-space:nowrap; }
+
+  /* ---------- terminal (launched agent) ---------- */
+  #terminal { left:300px; top:118px; width:620px; height:392px; z-index:15; background:#0c0c0c; }
+  #terminal .win-title { background:#202020; color:#e6e6e6; }
+  #terminal .tab { background:#0c0c0c; border-radius:7px 7px 0 0; padding:6px 14px 7px; font-size:12px;
+    display:flex; gap:8px; align-items:center; align-self:flex-end; }
+  #terminal .tab img { width:15px; height:15px; border-radius:3px; }
+  #terminal .body { padding:16px 18px; font-family:"Cascadia Mono",Consolas,"Noto Sans Mono CJK SC",monospace;
+    font-size:13.5px; line-height:1.75; color:#e6e6e6; white-space:pre-wrap; }
+  #terminal .dim { color:#9a9a9a; } #terminal .accent { color:#d97757; } #terminal .ok { color:#6dd58c; }
+
+  /* ---------- prompt palette (PromptPaletteWindow 812x608, AppSkin light) ---------- */
+  #chatwin { left:238px; top:392px; width:724px; height:218px; z-index:10; background:#f7f7f9; }
+  #chatwin .win-title { background:#efeff3; color:#3a3a44; border-bottom:1px solid #e4e4ea; }
+  #chatwin .msgs { padding:16px 22px 0; font-size:13.5px; color:#5e5e6a; line-height:1.7; }
+  #chat-input { position:absolute; left:18px; right:18px; bottom:16px; min-height:52px;
+    background:#fff; border:1px solid #d5d5df; border-radius:14px; padding:13px 16px;
+    font-size:14px; line-height:1.55; color:#17171a; box-shadow:0 2px 10px rgba(20,20,40,.06); }
+  #chat-input .ph { color:#8a8a96; }
+  .caret { display:inline-block; width:1.5px; height:15px; background:#5b5bd6; vertical-align:-2px; margin-left:1px; }
+
+  #palette { position:absolute; left:194px; top:14px; width:812px; height:608px; z-index:25; border-radius:12px;
+    background:linear-gradient(180deg,#f8f8fa,#f2f2f5); color:#17171a;
+    box-shadow:0 26px 70px rgba(4,10,30,.42), 0 3px 12px rgba(4,10,30,.25);
+    border:1px solid rgba(0,0,0,.10); overflow:hidden; transform-origin:50% 0; }
+  #palette .glow-a, #palette .glow-b { position:absolute; border-radius:50%; pointer-events:none; }
+  #palette .glow-a { width:520px; height:520px; right:-150px; top:-230px;
+    background:radial-gradient(circle, rgba(220,216,255,.52), rgba(220,216,255,0) 68%); }
+  #palette .glow-b { width:460px; height:460px; left:-190px; bottom:-240px;
+    background:radial-gradient(circle, rgba(217,242,250,.46), rgba(217,242,250,0) 68%); }
+  .pal-head { position:relative; display:flex; align-items:center; margin:20px 20px 13px 24px; height:40px; }
+  .pal-head .search-glyph { width:32px; color:#8a8a96; flex:none; }
+  #pal-query { font-size:20px; color:#17171a; white-space:nowrap; }
+  #pal-query .ph { font-size:17px; color:#8a8a96; }
+  .keycap { background:#f0f0f4; border:1px solid #e4e4ea; border-radius:5px; padding:2px 6px 3px;
+    font-size:11px; font-weight:500; color:#5e5e6a; white-space:nowrap; }
+  .pal-head .keycap { margin-left:auto; }
+  .pal-chips { position:relative; display:flex; align-items:center; margin:0 20px 14px 23px; }
+  .chip { height:32px; border-radius:8px; padding:0 12px; margin-right:6px; display:flex; align-items:center;
+    font-size:12px; color:#5e5e6a; white-space:nowrap; }
+  .chip.sel { background:#17171a; color:#fff; font-weight:500; }
+  .chip.cat { margin-left:auto; margin-right:0; border:1px solid #e4e4ea; font-weight:500; gap:7px; }
+  .pal-divider { height:1px; background:#e7e7ec; position:relative; }
+  .pal-body { position:relative; display:flex; height:452px; }
+  .pal-list { flex:1; padding:10px 10px 10px 16px; overflow:hidden; }
+  .pal-row { display:flex; align-items:center; border-radius:10px; padding:10px 10px 10px 6px; margin:1px 0; }
+  .pal-row .bar { width:2px; height:30px; border-radius:1px; margin:0 11px 0 1px; background:transparent; flex:none; }
+  .pal-row.sel { background:#eeeefb; } .pal-row.sel .bar { background:#5b5bd6; }
+  .pal-row .txt { flex:1; min-width:0; }
+  .pal-row .t { font-size:14.5px; font-weight:500; color:#17171a; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; display:flex; align-items:center; gap:8px; }
+  .pal-row .p { font-size:12.5px; color:#5e5e6a; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tag { border-radius:6px; padding:2px 8px 3px; font-size:11px; font-weight:500; white-space:nowrap; }
+  .tag.accent { color:#5b5bd6; background:rgba(91,91,214,.07); }
+  .tag.accent2 { color:#0e7490; background:rgba(14,116,144,.07); }
+  .tag.warn { color:#b45309; background:rgba(180,83,9,.07); }
+  .tag.grey { color:#5e5e6a; background:rgba(94,94,106,.08); }
+  .pal-row .src { display:flex; align-items:center; gap:5px; font-size:11.5px; font-weight:500;
+    color:#5e5e6a; margin-left:8px; white-space:nowrap; }
+  .pal-row .src i { width:5px; height:5px; border-radius:50%; display:block; }
+  .pal-row .star { width:30px; height:30px; margin-left:8px; display:flex; align-items:center; justify-content:center;
+    font-size:13px; color:#5e5e6a; flex:none; }
+  .pal-row .star.on { color:#5b5bd6; }
+  .pal-vdiv { width:1px; background:#e7e7ec; margin:12px 0; }
+  .pal-preview { width:328px; flex:none; padding:16px 20px 14px; display:flex; flex-direction:column; }
+  .pal-preview h3 { font-size:20px; font-weight:600; line-height:28px; }
+  .pal-preview .meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px; }
+  .pal-preview .body { font-size:13px; color:#5e5e6a; line-height:21.5px; margin-top:15px; white-space:pre-wrap; flex:1; overflow:hidden; }
+  .pal-preview .chars { font-size:11.5px; color:#5e5e6a; text-align:right; margin-top:9px; }
+  .pal-foot { position:relative; display:flex; align-items:center; margin:10px 20px 13px 22px;
+    font-size:11.5px; color:#5e5e6a; }
+  .pal-foot .link { font-weight:500; margin-left:14px; }
+  .pal-foot .hints { margin-left:auto; display:flex; align-items:center; }
+  .pal-foot .hint { display:flex; align-items:center; gap:4px; margin-left:9px; }
+  .pal-foot .keycap { height:22px; display:flex; align-items:center; padding:0 7px; font-size:10.5px; }
+
+  /* ---------- discover (DiscoveryWindow, AppSkin light) ---------- */
+  #discover { left:16px; top:14px; width:1168px; height:606px; z-index:15; border-radius:12px;
+    background:linear-gradient(180deg,#f8f8fa,#f2f2f5); color:#17171a; }
+  .disc-title { height:56px; display:flex; align-items:center; padding:0 10px 0 18px; gap:9px;
+    background:rgba(23,23,26,.07); }
+  .disc-title img { width:25px; height:25px; border-radius:6px; }
+  .disc-title .name { font-size:13.5px; font-weight:600; }
+  .disc-title .pill { background:rgba(91,91,214,.09); color:#5b5bd6; border-radius:6px;
+    padding:2px 7px 3px; font-size:11px; font-weight:600; }
+  .disc-title .win-controls span { width:32px; height:30px; color:#5e5e6a; font-size:11.5px; }
+  .disc-body { display:flex; height:550px; }
+  .disc-side { width:220px; flex:none; background:rgba(244,244,246,.92); border-right:1px solid #e7e7ec;
+    padding:15px 13px 13px; display:flex; flex-direction:column; }
+  .disc-side .sec { font-size:11.5px; font-weight:600; color:#5e5e6a; margin:16px 0 8px 9px; }
+  .disc-side .sec:first-child { margin-top:0; }
+  .nav-row { height:38px; border-radius:9px; padding:0 9px 0 10px; margin:1px 0; display:flex; align-items:center; }
+  .nav-row .bar { width:3px; height:15px; border-radius:1.5px; background:transparent; }
+  .nav-row .lb { flex:1; font-size:13px; color:#5e5e6a; margin-left:7px; }
+  .nav-row .n { font-size:11px; color:#5e5e6a; }
+  .nav-row.sel { background:#eeeefb; } .nav-row.sel .bar { background:#5b5bd6; }
+  .nav-row.sel .lb { color:#17171a; font-weight:500; }
+  .disc-note { margin-top:auto; background:linear-gradient(180deg,#fff,#fcfcfd); border:1px solid #e4e4ea;
+    border-radius:12px; padding:12px 13px; }
+  .disc-note h4 { font-size:12px; font-weight:600; }
+  .disc-note p { font-size:11.5px; color:#5e5e6a; line-height:17px; margin-top:5px; }
+  .disc-refresh { height:36px; border-radius:9px; background:#17171a; color:#fff; font-size:12.5px;
+    font-weight:500; display:flex; align-items:center; gap:8px; padding:0 12px; margin-top:12px; }
+  .disc-main { flex:1; padding:18px 20px 12px; display:flex; flex-direction:column; min-width:0; }
+  .disc-head { display:flex; align-items:center; }
+  .disc-head h2 { font-size:27px; font-weight:600; }
+  .disc-head .sub { font-size:13px; color:#5e5e6a; margin-top:6px; }
+  .disc-search { margin-left:auto; width:320px; height:38px; border-radius:9px; background:rgba(255,255,255,.72);
+    border:1px solid #e4e4ea; display:flex; align-items:center; gap:8px; padding:0 12px;
+    font-size:13px; color:#8a8a96; flex:none; }
+  .disc-filters { display:flex; align-items:center; margin-top:14px; }
+  .disc-filters .info { margin-left:auto; font-size:11.5px; color:#5e5e6a; }
+  .disc-content { display:flex; gap:12px; margin-top:10px; flex:1; min-height:0; }
+  .disc-card { background:linear-gradient(180deg,#fff,#fcfcfd); border:1px solid #e4e4ea; border-radius:14px; }
+  .disc-list { flex:1; padding:7px; overflow:hidden; }
+  .disc-row { display:flex; align-items:center; padding:8px 13px 8px 12px; margin:1px 3px; border-radius:10px;
+    border:1px solid transparent; position:relative; }
+  .disc-row.sel { background:rgba(91,91,214,.09); border-color:rgba(91,91,214,.18); }
+  .disc-row.sel::before { content:""; position:absolute; left:2px; top:8px; bottom:8px; width:3px;
+    border-radius:1.5px; background:#5b5bd6; }
+  .disc-row .rank { width:26px; margin:0 13px 0 4px; text-align:center; font-size:13px; color:#8a8a96; flex:none; }
+  .disc-row.sel .rank { color:#5b5bd6; font-weight:600; }
+  .disc-row .tile { width:32px; height:32px; border-radius:9px; margin-right:12px; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:9.5px; font-weight:700; }
+  .disc-row .txt { flex:1; min-width:0; }
+  .disc-row .t { font-size:14px; font-weight:600; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+  .disc-row .badge { border-radius:5px; padding:2px 6px 3px; font-size:10px; font-weight:600; white-space:nowrap; flex:none; }
+  .disc-row .s { font-size:12.5px; color:#5e5e6a; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .disc-row .m { font-size:11.5px; color:#5e5e6a; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .disc-row .stars { width:124px; flex:none; text-align:right; }
+  .disc-row .stars .v { font-size:12.5px; font-weight:600; color:#b45309; }
+  .disc-row .stars .g { font-size:12px; color:#15803d; margin-top:2px; }
+  .disc-row .chev { width:14px; margin-left:4px; font-size:17px; color:#8a8a96; text-align:right; flex:none; }
+  .disc-preview { width:330px; flex:none; padding:16px 18px; display:flex; flex-direction:column; }
+  .disc-preview .head { display:flex; }
+  .disc-preview h3 { font-size:20px; font-weight:600; line-height:26px; max-width:245px; }
+  .disc-preview .pstars { margin-left:auto; text-align:right; }
+  .disc-preview .pstars .v { font-size:20px; font-weight:600; color:#b45309; }
+  .disc-preview .pstars .lb { font-size:11.5px; color:#5e5e6a; margin-top:1px; }
+  .disc-preview .meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
+  .disc-preview .repo { margin-top:11px; background:rgba(233,233,239,.37); border:1px solid #e7e7ec;
+    border-radius:8px; padding:7px 9px; font-size:11.5px; color:#5b5bd6; white-space:nowrap; overflow:hidden; }
+  .disc-preview .body { font-size:13px; color:#5e5e6a; line-height:21px; margin-top:11px; }
+  .disc-preview .info { margin-top:13px; }
+  .disc-preview .info div { display:flex; font-size:11.5px; line-height:17px; padding:2.5px 0; }
+  .disc-preview .info b { width:64px; flex:none; color:#5e5e6a; font-weight:400; }
+  .disc-preview .actions { display:flex; gap:8px; margin-top:auto; padding-top:14px; }
+  .disc-preview .actions span { height:32px; border-radius:8px; display:flex; align-items:center;
+    padding:0 14px; font-size:12.5px; font-weight:500; }
+  .disc-preview .actions .primary { background:#17171a; color:#fff; }
+  .disc-preview .actions .ghost { border:1px solid #e4e4ea; color:#17171a; }
+  .disc-foot { font-size:11.5px; color:#5e5e6a; margin:9px 2px 0; }
+
+  /* ---------- demo annotation (not part of the real UI) ---------- */
+  #hint { position:absolute; left:50%; bottom:64px; transform:translateX(-50%); z-index:50;
+    background:rgba(18,18,24,.84); color:#fff; border-radius:999px; padding:9px 18px;
+    font-size:13.5px; display:flex; align-items:center; gap:8px; box-shadow:0 8px 24px rgba(0,0,0,.35);
+    white-space:nowrap; }
+  #hint .keycap { background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.28); color:#fff; }
+  #cursor { position:absolute; left:0; top:0; z-index:60; width:22px; height:32px; pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+  #fade { position:absolute; inset:0; background:#0b1020; z-index:70; opacity:0; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wallpaper"></div>
+  <div class="desk-icons" id="desk-icons"></div>
+
+  <!-- scene: wheel -->
+  <div id="wheel" style="display:none">
+    <div class="disc"></div>
+    <div id="ring-items"></div>
+    <div class="hub">
+      <div id="hub-accent"></div>
+      <div class="hub-state" id="hub-neutral">
+        <div class="hub-dot"></div>
+        <div class="hub-main">松开取消</div>
+        <div class="hub-sub">移到选项上打开</div>
+      </div>
+      <div class="hub-state" id="hub-hover" style="opacity:0">
+        <img class="hub-icon" src="../../assets/cli-claude.png" alt="">
+        <div class="hub-name">Claude CLI</div>
+        <div class="hub-open">松开打开</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="win" id="terminal" style="display:none">
+    <div class="win-title">
+      <div class="tab"><img src="../../assets/cli-claude.png" alt="">Claude CLI</div>
+      <div class="win-controls"><span>─</span><span>▢</span><span>✕</span></div>
+    </div>
+    <div class="body" id="term-body"></div>
+  </div>
+
+  <!-- scene: prompt -->
+  <div class="win" id="chatwin" style="display:none">
+    <div class="win-title"><span style="font-weight:600">对话</span><span style="color:#8a8a96">— 演示窗口</span>
+      <div class="win-controls"><span>─</span><span>▢</span><span>✕</span></div></div>
+    <div class="msgs">把想让 AI 做的事写在下面，或者按快捷键从提示词库里挑一条现成的。</div>
+    <div id="chat-input"></div>
+  </div>
+
+  <div id="palette" style="display:none">
+    <div class="glow-a"></div><div class="glow-b"></div>
+    <div class="pal-head">
+      <svg class="search-glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <div id="pal-query"></div>
+      <span class="keycap">Esc</span>
+    </div>
+    <div class="pal-chips" id="pal-chips"></div>
+    <div class="pal-divider"></div>
+    <div class="pal-body">
+      <div class="pal-list" id="pal-list"></div>
+      <div class="pal-vdiv"></div>
+      <div class="pal-preview" id="pal-preview"></div>
+    </div>
+    <div class="pal-foot">
+      <span id="pal-count"></span><span class="link">管理词库</span><span class="link">发现</span>
+      <div class="hints">
+        <span class="hint"><span class="keycap">↑↓</span>选择</span>
+        <span class="hint"><span class="keycap">Enter</span>插入</span>
+        <span class="hint"><span class="keycap">Ctrl+Enter</span>复制</span>
+        <span class="hint"><span class="keycap">Esc</span>关闭</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- scene: discover -->
+  <div class="win" id="discover" style="display:none"></div>
+
+  <div id="taskbar">
+    <div class="center" id="tb-center"></div>
+    <div id="tray">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1c1e" stroke-width="2"><path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="#1a1c1e"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1c1e" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#1a1c1e"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+      <svg width="22" height="14" viewBox="0 0 28 16"><rect x="1" y="2" width="22" height="12" rx="3" fill="none" stroke="#1a1c1e"/><rect x="3" y="4" width="15" height="8" rx="1.5" fill="#1a1c1e"/><path d="M25 6v4" stroke="#1a1c1e" stroke-width="2"/></svg>
+      <div class="clock">21:20<br>2026/12/24</div>
+    </div>
+  </div>
+
+  <div id="hint" style="opacity:0"></div>
+  <svg id="cursor" viewBox="0 0 22 32"><path d="M3 2 L3 26 L9.5 20 L13 29 L16.5 27.5 L13 18.5 L20 18.5 Z"
+    fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <div id="fade"></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeInOut = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const lerp = (a, b, x) => a + (b - a) * x;
+
+/* fit 1200x675 stage into viewport */
+function fit() {
+  const s = Math.min(innerWidth / 1200, innerHeight / 675);
+  $("stage").style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener("resize", fit); fit();
+
+/* desktop icons + taskbar (mock Windows chrome, not Cuewheel UI) */
+const folderSvg = `<svg width="40" height="40" viewBox="0 0 48 48"><path d="M4 12a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v3H4z" fill="#f7c948"/><path d="M4 18h40l-3.5 19a3 3 0 0 1-3 2.4h-27a3 3 0 0 1-3-2.4z" fill="#ffd970"/></svg>`;
+const pcSvg = `<svg width="40" height="40" viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="26" rx="3" fill="#2b6cb8"/><rect x="9" y="11" width="30" height="20" fill="#bfe0f7"/><path d="M18 40h12M24 34v6" stroke="#d7dde6" stroke-width="3"/></svg>`;
+const binSvg = `<svg width="40" height="40" viewBox="0 0 48 48"><path d="M14 14h20l-2.5 26a3 3 0 0 1-3 2.7h-9A3 3 0 0 1 16.5 40z" fill="#c9d6e3"/><path d="M18 14l2-6h8l2 6" fill="none" stroke="#c9d6e3" stroke-width="3"/><path d="M20 20v15M28 20v15" stroke="#8fa6ba" stroke-width="2.5"/></svg>`;
+$("desk-icons").innerHTML =
+  [[pcSvg,"此电脑"],[binSvg,"回收站"],[folderSvg,"文档"]].map(([g,n]) =>
+    `<div class="desk-icon"><div class="glyph">${g}</div>${n}</div>`).join("");
+const winLogo = `<svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="3" width="8.5" height="8.5" fill="#4cc2ff"/><rect x="12.5" y="3" width="8.5" height="8.5" fill="#4cc2ff"/><rect x="3" y="12.5" width="8.5" height="8.5" fill="#4cc2ff"/><rect x="12.5" y="12.5" width="8.5" height="8.5" fill="#4cc2ff"/></svg>`;
+const edgeSvg = `<svg width="24" height="24" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#0c88c7"/><path d="M10 30c6 7 17 9 25 3 6-4.5 6-13-1-16-6-2.6-13 1-14 7" fill="none" stroke="#7ee0c3" stroke-width="5" stroke-linecap="round"/></svg>`;
+const termSvg = `<svg width="24" height="24" viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="32" rx="5" fill="#202020"/><path d="M13 18l8 6-8 6M24 32h11" stroke="#e6e6e6" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>`;
+$("tb-center").innerHTML =
+  `<div class="tb-btn">${winLogo}</div>
+   <div class="tb-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>搜索</div>
+   <div class="tb-btn">${edgeSvg}</div>
+   <div class="tb-btn">${folderSvg.replace('width="40" height="40"','width="26" height="26"')}</div>
+   <div class="tb-btn active"><img src="../../assets/app.png" width="26" height="26" style="border-radius:6px" alt=""></div>
+   <div class="tb-btn" id="tb-term">${termSvg}</div>`;
+
+/* ================= wheel scene =================
+   RingMetrics at a 1080p work area: orbit 164, card 77, hub r 82,
+   band outer r 216, icon 39, label 11.5. Items start at top, clockwise.
+   Claude/Codex/Pi use the repo's real CLI icons; the rest use the app's
+   monogram fallback (Ui.Monogram) with AppCatalog accent colours. */
+const AGENTS = [
+  { name:"Claude",   icon:"../../assets/cli-claude.png" },
+  { name:"Codex",    icon:"../../assets/cli-codex.png" },
+  { name:"Pi",       icon:"../../assets/cli-pi.png" },
+  { name:"ChatGPT",  accent:"#10a37f" },
+  { name:"Gemini",   accent:"#4285f4" },
+  { name:"Cursor",   accent:"#8a8a8e" },
+  { name:"Copilot",  accent:"#7b61ff" },
+  { name:"DeepSeek", accent:"#4d6bfe" },
+];
+function mixBlack(hex, t) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.round((n >> 16) * (1 - t)), g = Math.round((n >> 8 & 255) * (1 - t)), b = Math.round((n & 255) * (1 - t));
+  return `rgb(${r},${g},${b})`;
+}
+const ringItems = AGENTS.map((a, i) => {
+  const ang = -Math.PI / 2 + i * Math.PI * 2 / AGENTS.length;
+  const el = document.createElement("div");
+  el.className = "ring-item";
+  el.style.left = (252 + Math.cos(ang) * 164) + "px";
+  el.style.top  = (252 + Math.sin(ang) * 164) + "px";
+  el.innerHTML = (a.icon
+      ? `<img src="${a.icon}" alt="">`
+      : `<div class="mono" style="background:linear-gradient(55deg, ${a.accent}, ${mixBlack(a.accent,.35)})">${a.name[0]}</div>`)
+    + `<div class="label">${a.name}</div>`;
+  $("ring-items").appendChild(el);
+  return { el, outX: Math.cos(ang), outY: Math.sin(ang) };
+});
+
+const TERM_LINES = [
+  `<span class="dim">PS C:\\Users\\demo&gt;</span> claude`,
+  ``,
+  `<span class="accent">✻</span> <b>Claude Code</b> <span class="dim">— 已恢复上次会话</span>`,
+  `<span class="dim">  项目 demo-app · 分支 main</span>`,
+  ``,
+  `<span class="ok">❯</span> 帮我看看这个仓库的结构`,
+];
+function renderWheel(t) {
+  const open = easeOut(seg(t, .9, 1.45)) * (1 - easeOut(seg(t, 3.6, 3.95)));
+  const wheel = $("wheel");
+  wheel.style.display = open > 0 ? "block" : "none";
+  wheel.style.opacity = open;
+  wheel.style.transform = `scale(${.92 + .08 * open})`;
+  const hover = easeInOut(seg(t, 2.35, 3.0)) * (1 - seg(t, 3.6, 3.8));
+  ringItems.forEach((it, i) => {
+    const e = easeOut(seg(t, .9 + i * .028, 1.5 + i * .028));       // stagger 28ms (source)
+    const h = i === 0 ? hover : 0;
+    const scale = (.90 + .10 * e) * (1 + .14 * h);                    // hover 1.14x (source)
+    const tx = it.outX * (7 * (1 - e) + 7.5 * h);                     // outward 7.5px (source)
+    const ty = it.outY * (7 * (1 - e) + 7.5 * h);
+    it.el.style.opacity = e;
+    it.el.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+    it.el.querySelector(".label").style.opacity = .72 + .28 * h;
+    const icon = it.el.querySelector("img,.mono");
+    icon.style.filter = h > .02 ? `drop-shadow(0 ${6*h}px ${14*h}px rgba(10,13,20,${.38*h}))` : "none";
+  });
+  $("hub-neutral").style.opacity = 1 - hover;
+  $("hub-hover").style.opacity = hover;
+  $("hub-hover").style.transform = `scale(${.96 + .04 * hover})`;
+  $("hub-accent").style.opacity = .14 + .66 * hover;
+
+  const termIn = easeOut(seg(t, 3.9, 4.35));
+  const term = $("terminal");
+  term.style.display = termIn > 0 ? "block" : "none";
+  term.style.opacity = termIn;
+  term.style.transform = `translateY(${(1 - termIn) * 16}px) scale(${.965 + .035 * termIn})`;
+  const lines = Math.floor(seg(t, 4.35, 5.5) * (TERM_LINES.length + 1));
+  $("term-body").innerHTML = TERM_LINES.slice(0, lines).join("\n")
+    + (t > 5.5 ? `\n<span class="caret"></span>` : "");
+  $("tb-term").classList.toggle("active", termIn > .5);
+
+  /* cursor: centre -> Claude item (top) -> rest on terminal */
+  const move = easeInOut(seg(t, 2.2, 3.0));
+  const cx = lerp(600, 618, move), cy = lerp(320, 126, move);
+  const rest = easeInOut(seg(t, 4.0, 4.7));
+  setCursor(lerp(cx, 760, rest), lerp(cy, 420, rest), t > .2);
+
+  if (t < .9)       setHint(`长按 <span class="keycap">右 Ctrl</span> 呼出轮盘`, seg(t,.15,.45));
+  else if (t < 3.0) setHint(`指向 <b>Claude</b>`, seg(t,1.6,1.9) * (1 - seg(t,2.75,3.0)));
+  else if (t < 3.6) setHint(`松开 <span class="keycap">右 Ctrl</span> 打开`, 1);
+  else if (t < 5.9) setHint(`已启动 <b>Claude CLI</b>`, seg(t,4.4,4.7) * (1 - seg(t,5.6,5.9)));
+  else setHint("", 0);
+  $("fade").style.opacity = seg(t, 6.05, 6.4);
+}
+
+/* ================= prompt scene ================= */
+const PROMPTS = [
+  { t:"代码审查助手", p:"逐项检查这段代码的正确性、边界条件与可读性，给出修改建议", src:"我的", local:1, fav:1, trig:"review", cat:"编程",
+    body:"你是一名资深代码审查者。请逐项检查我给出的代码：\n\n1. 正确性：逻辑错误、边界条件、空值与异常路径；\n2. 可读性：命名、重复代码、过长函数；\n3. 性能：明显的热点与不必要的分配。\n\n按「问题 — 位置 — 修改建议」的格式输出，最后给一个总体评价。" },
+  { t:"解释这段代码", p:"用通俗的语言说明代码在做什么，并指出关键路径", src:"prompts.chat", fav:0, cat:"编程",
+    body:"请解释下面这段代码在做什么：先用一句话概括它的用途，再按执行顺序说明关键路径，最后指出容易踩坑的地方。" },
+  { t:"生成单元测试", p:"为这段代码生成覆盖边界条件的单元测试用例", src:"ChatGPT-Shortcut", fav:1, cat:"编程",
+    body:"为我给出的函数生成单元测试：覆盖正常输入、边界值、异常输入三类情况，并说明每个用例在验证什么。" },
+  { t:"润色学术写作", p:"在不改变原意的前提下，让论文段落更严谨流畅", src:"AI 科研写作", fav:1, cat:"科研",
+    body:"请润色下面这段学术写作：保持原意与术语不变，修正语法与搭配，让逻辑衔接更清楚，并简要说明主要改动。" },
+  { t:"总结会议纪要", p:"把会议记录整理成结论、待办与负责人三部分", src:"我的", local:1, fav:0, trig:"meet", cat:"办公",
+    body:"把下面的会议记录整理成三部分：已达成的结论、待办事项（含负责人和截止时间）、仍待讨论的问题。" },
+  { t:"英文邮件润色", p:"让英文邮件更礼貌、简洁，并保留原意", src:"Awesome Prompts", fav:0, cat:"写作",
+    body:"Please polish the following email: keep the meaning, make it polite and concise, and offer one alternative subject line." },
+  { t:"SQL 查询优化", p:"分析慢查询并给出索引与改写建议", src:"ChatGPT-Shortcut", fav:0, cat:"数据",
+    body:"分析下面这条 SQL 为什么慢：指出可能的瓶颈，给出索引建议和改写后的查询，并说明预期收益。" },
+  { t:"正则表达式生成", p:"根据需求生成正则并逐段解释", src:"prompts.chat", fav:0, cat:"编程",
+    body:"根据我的需求生成正则表达式，逐段解释每个部分的含义，并给出 3 个能匹配、2 个不能匹配的例子。" },
+];
+const CHIPS = ["全部","收藏","我的","prompts.chat","ChatGPT-Shortcut","AI 科研写作","Awesome Prompts"];
+$("pal-chips").innerHTML = CHIPS.map((c,i) =>
+  `<span class="chip${i===0?" sel":""}">${c}</span>`).join("")
+  + `<span class="chip cat"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>全部分类<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 9 7 7 7-7"/></svg></span>`;
+
+function promptRows(query, selectedIdx) {
+  const rows = PROMPTS.filter(x => !query || (x.t + x.p).includes(query));
+  $("pal-list").innerHTML = rows.map((x, i) => `
+    <div class="pal-row${i===selectedIdx?" sel":""}">
+      <div class="bar"></div>
+      <div class="txt">
+        <div class="t"><span style="overflow:hidden;text-overflow:ellipsis">${x.t}</span>
+          ${x.trig ? `<span class="tag accent">:${x.trig}</span>` : ""}</div>
+        <div class="p">${x.p}</div>
+      </div>
+      <div class="src"><i style="background:${x.local ? "#5b5bd6" : "#0e7490"}"></i>${x.src}</div>
+      <div class="star${x.fav?" on":""}">${x.fav ? "★" : "☆"}</div>
+    </div>`).join("");
+  $("pal-count").textContent = `${rows.length} 条结果 · 词库共 1,248 条`;
+  const sel = rows[selectedIdx] || rows[0];
+  if (sel) {
+    $("pal-preview").innerHTML = `
+      <h3>${sel.t}</h3>
+      <div class="meta">
+        <span class="tag ${sel.local?"accent":"accent2"}">${sel.cat}</span>
+        <span class="tag ${sel.local?"accent2":"accent"}">${sel.src}</span>
+        ${sel.trig ? `<span class="tag warn">:${sel.trig}</span>` : ""}
+      </div>
+      <div class="body">${sel.body}</div>
+      <div class="chars">${sel.body.length} 字</div>`;
+  }
+  return rows;
+}
+const QUERY = "代码审查";
+const INSERTED = "你是一名资深代码审查者。请逐项检查我给出的代码：正确性、边界条件与可读性，按「问题 — 位置 — 修改建议」的格式输出。";
+function renderPrompt(t) {
+  const chatIn = easeOut(seg(t, 0, .35));
+  const chat = $("chatwin");
+  chat.style.display = "block";
+  chat.style.opacity = chatIn;
+  chat.style.transform = `translateY(${(1-chatIn)*14}px)`;
+
+  const palIn = easeOut(seg(t, .85, 1.15)) * (1 - easeOut(seg(t, 4.25, 4.55)));
+  const pal = $("palette");
+  pal.style.display = palIn > 0 ? "block" : "none";
+  pal.style.opacity = palIn;
+  pal.style.transform = `translateY(${-14 * (1 - easeOut(seg(t,.85,1.2))) - 8 * seg(t,4.25,4.55)}px) scale(${.92 * (.97 + .03 * easeOut(seg(t,.85,1.15)))})`;
+
+  const typed = t < 2.0 ? 0 : Math.min(QUERY.length, Math.floor((t - 2.0) / .34) + 1);
+  const query = QUERY.slice(0, typed);
+  $("pal-query").innerHTML = query
+    ? `${query}<span class="caret"></span>`
+    : `<span class="ph">搜索提示词，输入 :短码 或 #分类</span><span class="caret"></span>`;
+  promptRows(query, 0);
+
+  const inserted = seg(t, 4.55, 4.8);
+  $("chat-input").innerHTML = inserted > 0
+    ? `${INSERTED}<span class="caret" style="opacity:${Math.floor(t*1.6)%2 ? 0 : 1}"></span>`
+    : `<span class="ph">输入消息…</span>`;
+  $("chat-input").style.borderColor = inserted > 0 ? "#5b5bd6" : "#d5d5df";
+
+  setCursor(lerp(820, 430, easeInOut(seg(t, 1.4, 2.0))), lerp(520, 210, easeInOut(seg(t, 1.4, 2.0))), t > .3);
+  if (t < .85)      setHint(`按 <span class="keycap">Ctrl</span>+<span class="keycap">Alt</span>+<span class="keycap">Space</span> 打开提示词面板`, seg(t,.2,.5));
+  else if (t < 4.25) setHint(`搜索「代码审查」`, seg(t,1.5,1.8) * (1 - seg(t,3.9,4.2)));
+  else if (t < 6.3)  setHint(`<span class="keycap">Enter</span> 已插入到输入框`, seg(t,4.7,5.0) * (1 - seg(t,6.0,6.3)));
+  else setHint("", 0);
+  $("fade").style.opacity = seg(t, 6.55, 7.0);
+}
+
+/* ================= discover scene (static) =================
+   Rows are the top entries of assets/discovery.json (public catalog data). */
+const DISC = [
+  { rank:1, kind:"MCP", name:"servers", badge:"官方", s:"Model Context Protocol Reference Servers",
+    m:"modelcontextprotocol/servers · TypeScript · 1 个月前", stars:"92.3k", growth:"近 7 天 +164" },
+  { rank:2, kind:"MCP", name:"context7", badge:"精选", s:"Context7 Platform -- Up-to-date docs for AI agents",
+    m:"upstash/context7 · TypeScript · 1 个月前", stars:"65.5k", growth:"近 7 天 +360" },
+  { rank:3, kind:"MCP", name:"chrome-devtools-mcp", badge:"官方", s:"Chrome DevTools for coding agents",
+    m:"ChromeDevTools/chrome-devtools-mcp · TypeScript · 1 个月前", stars:"59.4k", growth:"近 7 天 +1k" },
+  { rank:4, kind:"MCP", name:"codebase-memory-mcp", badge:"", s:"Local code intelligence for developers and AI agents…",
+    m:"DeusData/codebase-memory-mcp · C · 1 个月前", stars:"49.2k", growth:"近 7 天 +315" },
+  { rank:5, kind:"MCP", name:"playwright-mcp", badge:"官方", s:"Playwright MCP server",
+    m:"microsoft/playwright-mcp · TypeScript · 1 个月前", stars:"40.2k", growth:"近 7 天 +256" },
+];
+function navRow(label, n, sel) {
+  return `<div class="nav-row${sel?" sel":""}"><div class="bar"></div><div class="lb">${label}</div><div class="n">${n}</div></div>`;
+}
+$("discover").innerHTML = `
+  <div class="disc-title">
+    <img src="../../assets/app.png" alt=""><span class="name">Cuewheel</span><span class="pill">发现</span>
+    <div class="win-controls"><span>─</span><span>✕</span></div>
+  </div>
+  <div class="disc-body">
+    <div class="disc-side">
+      <div class="sec">内容</div>
+      ${navRow("精选推荐",50,1)}${navRow("MCP Servers",64)}${navRow("Skills",61)}${navRow("Agent / CLI",27)}
+      <div class="sec">场景</div>
+      ${navRow("科研",13)}${navRow("编程",82)}${navRow("浏览器",16)}${navRow("数据",15)}${navRow("办公",11)}
+      <div class="disc-note">
+        <h4>本地榜单</h4><p>更新于 2026-11-26</p>
+        <p>GitHub 主题 + 精选仓库<br>Star 为最近同步值<br>仅展示，不安装</p>
+        <div class="disc-refresh"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>刷新同步</div>
+        <p>从 GitHub 更新本地快照</p>
+      </div>
+    </div>
+    <div class="disc-main">
+      <div class="disc-head">
+        <div><h2>发现</h2><div class="sub">编辑精选 · 值得先看的 MCP、Skills 与 Agent 工具</div></div>
+        <div class="disc-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>搜索名称、简介、标签或场景</div>
+      </div>
+      <div class="disc-filters">
+        <span class="chip sel">最多 Star</span><span class="chip">近 7 天增长</span>
+        <span class="chip">最近更新</span><span class="chip">名称</span>
+        <span class="info">50 个项目</span>
+      </div>
+      <div class="disc-content">
+        <div class="disc-card disc-list">${DISC.map((d,i) => `
+          <div class="disc-row${i===1?" sel":""}">
+            <div class="rank">${d.rank}</div>
+            <div class="tile" style="background:rgba(91,91,214,.10);color:#5b5bd6">${d.kind}</div>
+            <div class="txt">
+              <div class="t">${d.name}${d.badge?`<span class="badge" style="background:${d.badge==="官方"?"rgba(91,91,214,.10)":"rgba(14,116,144,.10)"};color:${d.badge==="官方"?"#5b5bd6":"#0e7490"}">${d.badge}</span>`:""}</div>
+              <div class="s">${d.s}</div><div class="m">${d.m}</div>
+            </div>
+            <div class="stars"><div class="v">★ ${d.stars}</div><div class="g">${d.growth}</div></div>
+            <div class="chev">›</div>
+          </div>`).join("")}
+        </div>
+        <div class="disc-card disc-preview">
+          <div class="head"><h3>context7</h3>
+            <div class="pstars"><div class="v">★ 65.5k</div><div class="lb">GitHub Stars</div></div></div>
+          <div class="meta"><span class="tag accent">MCP Server</span><span class="tag accent2">精选</span>
+            <span class="tag grey">编程</span><span class="tag grey">办公</span></div>
+          <div class="repo">https://github.com/upstash/context7</div>
+          <div class="body">Context7 Platform -- Up-to-date docs for AI agents</div>
+          <div class="info">
+            <div><b>仓库</b><span>upstash/context7</span></div>
+            <div><b>Star</b><span>65,491</span></div>
+            <div><b>近 7 天</b><span>+360</span></div>
+            <div><b>语言</b><span>TypeScript</span></div>
+            <div><b>许可证</b><span>MIT</span></div>
+          </div>
+          <div class="actions"><span class="primary">打开 GitHub</span><span class="ghost">复制链接</span></div>
+        </div>
+      </div>
+      <div class="disc-foot">本地榜单 · 更新于 2026-11-26 · 共 152 个项目</div>
+    </div>
+  </div>`;
+function renderDiscover(t) {
+  const el = $("discover");
+  const inn = easeOut(seg(t, 0, .45));
+  el.style.display = "block";
+  el.style.opacity = inn;
+  el.style.transform = `translateY(${(1-inn)*14}px) scale(${.985 + .015*inn})`;
+  setCursor(700, 438, true);
+  setHint(`发现页 · MCP / Skill / Agent 工具目录`, seg(t,.4,.7) * (1 - seg(t,2.7,3.0)));
+  $("fade").style.opacity = seg(t, 2.85, 3.2);
+}
+
+/* ================= driver ================= */
+const HINT_OFF = new URLSearchParams(location.search).get("hint") === "0";
+function setHint(html, opacity) {
+  const h = $("hint");
+  if (HINT_OFF) { h.style.opacity = 0; return; }
+  if (html) h.innerHTML = html;
+  h.style.opacity = clamp01(opacity);
+}
+function setCursor(x, y, show) {
+  const c = $("cursor");
+  c.style.transform = `translate(${x}px,${y}px)`;
+  c.style.opacity = show ? 1 : 0;
+}
+const SCENES = [
+  { id:"wheel",    dur:6.4, render:renderWheel,    els:["wheel","terminal"] },
+  { id:"prompt",   dur:7.0, render:renderPrompt,   els:["chatwin","palette"] },
+  { id:"discover", dur:3.2, render:renderDiscover, els:["discover"] },
+];
+const ALL_ELS = ["wheel","terminal","chatwin","palette","discover"];
+function showScene(scene, t) {
+  ALL_ELS.forEach(id => { if (!scene.els.includes(id)) $(id).style.display = "none"; });
+  $("tb-term").classList.toggle("active", scene.id === "wheel" && t > 4.4);
+  $("desk-icons").style.display = scene.id === "wheel" ? "flex" : "none";
+  scene.render(t);
+}
+const params = new URLSearchParams(location.search);
+const only = SCENES.find(s => s.id === params.get("scene"));
+const still = params.get("still") === "1";
+const t0 = parseFloat(params.get("t") || "0");
+if (only && still) {
+  showScene(only, Math.min(t0, only.dur - .01));
+} else if (only) {
+  const start = performance.now() - t0 * 1000;
+  (function loop(now) {
+    showScene(only, ((now - start) / 1000) % only.dur);
+    requestAnimationFrame(loop);
+  })(performance.now());
+} else {
+  const total = SCENES.reduce((a, s) => a + s.dur, 0);
+  const start = performance.now();
+  (function loop(now) {
+    let t = ((now - start) / 1000) % total;
+    for (const s of SCENES) { if (t < s.dur) { showScene(s, t); break; } t -= s.dur; }
+    requestAnimationFrame(loop);
+  })(performance.now());
+}
+</script>
+</body>
+</html>

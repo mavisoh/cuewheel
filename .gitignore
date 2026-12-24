@@ -1,0 +1,18 @@
+# Build outputs
+dist/
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+
+# Visual Studio / user files
+.vs/
+*.user
+*.suo
+*.userosscache
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
