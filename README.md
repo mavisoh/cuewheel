@@ -59,7 +59,7 @@ Cuewheel 是 Windows 上的 AI 操作轮盘：长按右 Ctrl 呼出轮盘，一�
 需要 Windows + .NET Framework 4.x（系统自带 `csc.exe`，无需 Visual Studio）：
 
 ```powershell
-git clone https://github.com/<账号>/cuewheel.git
+git clone https://github.com/mavisoh/cuewheel.git
 cd cuewheel
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 # 产物：dist\CopilotRadial.exe（单文件，可改名为 Cuewheel.exe 使用）
