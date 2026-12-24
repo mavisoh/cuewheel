@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/hero.svg" alt="Cuewheel — the user-side AI action wheel" width="100%"></p>
+<p align="center"><img src="docs/hero.png" alt="Cuewheel — the user-side AI action wheel" width="100%"></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
